@@ -2,9 +2,9 @@
 # Process this file with autoconf to produce a configure script.
 
 AC_PREREQ([2.59])
-AC_INIT([roswell],[20.06.14.107],snmsts@gmail.com)
-${CFLAGS=""}
-${CXXFLAGS=""}
+AC_INIT([roswell],[21.06.14.110],snmsts@gmail.com)
+CFLAGS=${CFLAGS=""}
+CXXFLAGS=${CXXFLAGS=""}
 
 AM_CONFIG_HEADER(config.h)
 AC_CONFIG_FILES([Makefile src/Makefile])
@@ -105,6 +105,12 @@ AC_ARG_WITH([platformtsvl_base],
   [AC_HELP_STRING([--with-platformtsv-base=URI],[set URI for sbcl-bin_uri.tsv [default=https://github.com/roswell/sbcl_bin/releases/download/files/sbcl-bin_uri.tsv]])],
   [PLATFORM_TSV_URI=$withval],[PLATFORM_TSV_URI=https://github.com/roswell/sbcl_bin/releases/download/files/sbcl-bin_uri.tsv])
 AC_DEFINE_UNQUOTED([PLATFORM_TSV_URI],["${PLATFORM_TSV_URI}"],[uri for sbcl-bin_uri.tsv])
+
+AC_ARG_WITH([sbcl_bin_variant],
+  [AC_HELP_STRING([--with-sbcl-bin-variant=string],[set which variant for sbcl-bin [default=''] possible choices are '-glibc2.10', '-musl'.])],
+  [SBCL_BIN_VARIANT=$withval],[SBCL_BIN_VARIANT=""])
+AC_SUBST([SBCL_BIN_VARIANT], ["${SBCL_BIN_VARIANT}"])
+AC_DEFINE_UNQUOTED([SBCL_BIN_VARIANT],["${SBCL_BIN_VARIANT}"],[variant for sbcl-bin])
 
 # man file (ros.1) generation switch
 AC_ARG_ENABLE([manual_generation],

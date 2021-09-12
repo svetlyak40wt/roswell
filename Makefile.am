@@ -6,7 +6,7 @@ if MANUAL_INSTALL
 MDS = ros.md ros-checkout.md ros-dump.md ros-init.md ros-install.md ros-list.md ros-setup.md ros-template.md \
 	ros-config.md ros-delete.md ros-emacs.md ros-run.md ros-use.md ros-wait.md ros-asdf.md ros-build.md ros-update.md \
 	ros-help.md
-man1_MANS = $(MDS:%.md=documents/man/%.1)
+dist_man1_MANS = $(MDS:%.md=documents/man/%.1)
 endif
 
 if MANUAL_GENERATE
@@ -65,7 +65,8 @@ LISPS = helper.el \
 	install.ros \
 	util-install.lisp util-install-quicklisp.lisp \
 	install+7zip.lisp install-abcl-bin.lisp install-allegro.lisp \
-	install-ccl-bin.lisp install-clasp.lisp install-clisp.lisp \
+	install-ccl-bin.lisp install-clasp-bin.lisp install-clasp.lisp \
+	install-clisp.lisp \
 	install-cmu-bin.lisp install-ecl.lisp install-quicklisp.lisp \
 	install-sbcl-bin.lisp install-sbcl.lisp install-sbcl-source.lisp \
 	install-slime.lisp install-sly.lisp \
@@ -74,6 +75,8 @@ LISPS = helper.el \
 	install+externals-clasp.lisp install+ffcall.lisp \
 	install+msys2.lisp install+sigsegv.lisp install-asdf.lisp \
 	\
+	serve.ros \
+	serve-default.lisp serve-swank.lisp \
 	update.ros \
 	update-git.lisp update-hg.lisp update-quicklisp.lisp update-default.lisp \
 	\
@@ -91,9 +94,9 @@ LISPS = helper.el \
 	use-asdf.lisp use-env.lisp \
 	\
 	which.ros
-roslisp_DATA = $(LISPS:%=lisp/%)
+dist_roslisp_DATA = $(LISPS:%=lisp/%)
 
-roslisppatch_DATA = patch/sbcl-1.3.11.patch patch/sbcl-posix-tests.patch
+dist_roslisppatch_DATA = patch/sbcl-1.3.11.patch patch/sbcl-posix-tests.patch
 
 
 release-prepare:
@@ -103,8 +106,8 @@ release-commit:
 release-push:
 	ros scripts/release.ros release-push
 release-changelog:
-	ros scripts/release.ros changelog
-winrelease:
+	grep not-yet-released ChangeLog 2>&1 > /dev/null || ros scripts/release.ros changelog
+winrelease: roswell/Makefile
 	mkdir -p roswell/lisp
 	mkdir -p roswell/documents
 	cp src/ros.exe roswell
@@ -120,5 +123,43 @@ brewpr:
 	git pull
 	if [ `uname` = 'Darwin' ];then brew bump-formula-pr -v --url=https://github.com/roswell/roswell/archive/`git describe --abbrev=0 --tags`.tar.gz roswell; fi
 
+PACK = $(PACKAGE)-$(VERSION)-`ros roswell-internal-use uname`-`uname -m`$(SBCL_BIN_VARIANT)
+
+roswell/Makefile:
+	rm -rf roswell
+	$(MKDIR_P) roswell
+	echo "prefix = /usr/local" > $@
+	echo "mandir = ${prefix}/share/man" >> $@
+	echo "all: ros$(EXEEXT)" >> $@
+	echo "install:" >> $@
+	echo "	mkdir -p $$""(prefix)/bin" >> $@
+	echo "	mkdir -p $$""(prefix)/etc/roswell/patch" >> $@
+	echo "	install -c ros$(EXEEXT) $$""(prefix)/bin" >> $@
+	echo "	install -c -m 644 $(LISPS:%=lisp/%) $$""(prefix)/etc/roswell" >> $@
+	echo "	install -c -m 644 $(dist_roslisppatch_DATA) $$""(prefix)/etc/roswell/patch" >> $@
+	if [ 'x$(MDS)' != 'x' ]; then \
+		echo "	install -c $(MDS:%.md=man/%.1) $$""(mandir)" >> $@; \
+	fi
+	echo "" >> $@
+	echo "uninstall:" >> $@
+	echo "	rm -rf $$""(prefix)/etc/roswell" >> $@
+	echo "	rm -f $$""(prefix)/bin/ros$(EXEEXT)" >> $@
+	echo "	cd $$""(mandir);rm -f $(MDS:%.md=%.1)" >> $@
+
+$(PACK).tar.bz2: roswell/Makefile
+	$(MKDIR_P) roswell/patch
+	cd src;make ros$(EXEEXT)
+	cp src/ros$(EXEEXT) roswell
+	$(MKDIR_P) roswell/lisp
+	cp $(LISPS:%=lisp/%) roswell/lisp
+	cp $(dist_roslisppatch_DATA) roswell/patch
+	if [ 'x$(MDS)' != x ]; then \
+		$(MKDIR_P) roswell/man; \
+		cp $(MDS:%.md=documents/man/%.1) roswell/man; \
+	fi
+	tar jcvf $(PACK).tar.bz2 roswell
+
+pack: $(PACK).tar.bz2
+
 FORCE:
-.PHONY: release-prepare release release-push test winrelease debian FORCE
+.PHONY: release-prepare release release-push test winrelease debian pack roswell/Makefile FORCE

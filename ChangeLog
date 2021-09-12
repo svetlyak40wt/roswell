@@ -1,3 +1,26 @@
+roswell (21.06.14.110-1) unstable; urgency=low
+
+  * Change: 'ros version' to show sbcl-bin-variant.
+  * Fix: support Allegro again it was broken because of uri change (by TANIGUCHI Masaya)
+  * Fix: install asdf at FreeBSD (Reported by C-Entropy)
+
+ -- SANO Masatoshi <snmsts@gmail.com>  Thu, 24 Jun 2021 17:15:59 +0900
+
+roswell (21.05.14.109-1) unstable; urgency=low
+
+  * New: 'ros install clasp-bin' implemented only tested on ubuntu 20.04
+  * New: './configure --with-sbcl-bin-variant=string' implemented for variants '-glibc2.10', '-musl' is prepared now.
+  * Fix: support for msi structure change?(reported by Aratrik Pal)
+  * Change: read tsv table to get current version of sbcl-bin instead of parsing html.
+
+ -- SANO Masatoshi <snmsts@gmail.com>  Wed, 12 May 2021 13:01:28 +0000
+
+roswell (21.01.14.108-1) unstable; urgency=low
+
+  * New: 'ros serve swank' to launch swank server.
+
+ -- SANO Masatoshi <snmsts@gmail.com>  Tue, 26 Jan 2021 01:05:07 +0000
+
 roswell (20.06.14.107-1) unstable; urgency=low
 
   * New: 'ros ecl-config' to lunch ecl-config.

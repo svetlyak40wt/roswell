@@ -1,4 +1,4 @@
-:BASE roswell/roswell@release
+:BASE roswell/roswell@v21.06.14.110
 
 use-my-repo-url
 fix-install-under-qlot # already merged to "master" but not to "release"

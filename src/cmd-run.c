@@ -10,6 +10,7 @@ struct run_impl_t impls_to_run[]={
   {"ccl-bin",&cmd_run_ccl},
   {"ccl32",&cmd_run_ccl},
   {"clasp",&cmd_run_clasp},
+  {"clasp-bin",&cmd_run_clasp},
   {"clisp",&cmd_run_clisp},
   {"clisp32",&cmd_run_clisp},
   {"ecl",&cmd_run_ecl},
@@ -96,7 +97,9 @@ char* determin_impl(char* impl) {
     s(impl);
     impl=q(DEFAULT_IMPL);
     setup(PACKAGE,"-",impl);
-    version=q(get_opt(DEFAULT_IMPL".version",0));
+    version=get_opt(DEFAULT_IMPL".version",0);
+    if(version)
+      version=q(version);
   }
   return s_cat(impl,q("/"),version,NULL);
 }
